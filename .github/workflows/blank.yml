@@ -1,0 +1,67 @@
+name: APK yig'ish
+
+# GitHub'ga har yuklaganingizda (push) APK avtomatik yig'iladi va
+# «Releases» bo'limiga qo'yiladi. Qo'lda ishga tushirish: Actions → APK yig'ish → Run workflow.
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Python 3.11 (Chaquopy uchun)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: APK yig'ish
+        working-directory: android
+        env:
+          MTM_KEYSTORE_PASSWORD: ${{ secrets.MTM_KEYSTORE_PASSWORD }}
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Faylni nomlash
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/release/app-release.apk out/MTM-hisobot.apk
+          ls -la out
+
+      - name: Artifact (zaxira)
+        uses: actions/upload-artifact@v4
+        with:
+          name: MTM-hisobot-apk
+          path: out/MTM-hisobot.apk
+
+      - name: Release'ga qo'yish
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: MTM hisobot 1.0.${{ github.run_number }}
+          body: |
+            Telefonga o'rnatish: MTM-hisobot.apk ni yuklab oling va oching.
+            Yangi versiya eskisining ustiga o'rnatiladi — ma'lumotlar saqlanib qoladi.
+          files: out/MTM-hisobot.apk
+          make_latest: true
