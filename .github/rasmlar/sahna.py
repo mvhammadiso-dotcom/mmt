@@ -1,7 +1,7 @@
 import calendar, datetime as dt, json, random, time, urllib.request
 from telefon import *
 
-begin('uz.mtm.hisobot', 'ilova.apk')
+PKG = begin('uz.mtm.hisobot', 'ilova.apk')
 start(wait=25)
 adb('forward', 'tcp:18765', 'tcp:18765', check=True)
 
