@@ -56,5 +56,11 @@ start(wait=20)
 settle(90)
 for i, n in enumerate(('kunlik', 'jadval', 'mahsulotlar', 'hisobot', 'sozlamalar')):
     close_anr()
-    at(.14 + .18 * i, .93, 15)
+    old = small()
+    for _ in range(4 if i else 1):
+        at(.14 + .18 * i, .93, 15)
+        # pastki menyudan tashqari qismi almashganini tekshiradi (oxirgi ikki rasm bir xil bo'lib qolmasin)
+        if sum(abs(x - y) for x, y in zip(old[:5000], small()[:5000])) / 5000 > 2:
+            break
+        print('ekran almashmadi:', n)
     shot(f'0{i + 1}-{n}')
