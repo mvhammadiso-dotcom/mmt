@@ -3,6 +3,7 @@ name: APK yig'ish
 on:
   push:
     branches: [main, master]
+    paths-ignore: ['xatolar.txt', 'screenshots/**', '.github/rasmlar/**', '.github/workflows/rasmlar.yml', '.github/workflows/kamchilik.yml']
   workflow_dispatch:
 
 permissions:
@@ -45,6 +46,21 @@ jobs:
           echo "dir=$d" >> "$GITHUB_OUTPUT"
           echo "Android loyiha: $d"
 
+      # Versiya: har chiqarilishda oxirgi raqam o'zi oshadi (17.0.0, keyingisi 17.0.1, ...).
+      # Kattaroq yangilanishda START ni o'zgartiring va BASE ga navbatdagi yig'ilish raqamini yozing.
+      - name: Versiya
+        env:
+          START: 17.0.0
+          BASE: 9
+        run: |
+          N=$(( ${{ github.run_number }} - BASE )); [ "$N" -lt 0 ] && N=0
+          V="${START%.*}.$(( ${START##*.} + N ))"
+          echo "APP_VERSION=$V" >> "$GITHUB_ENV"
+          echo "Versiya: $V (yig'ilish ${{ github.run_number }})"
+          G="${{ steps.find.outputs.dir }}/app/build.gradle"
+          sed -i -E "s/^( *versionName ).*/\1'$V'/" "$G"
+          grep -q "versionName '$V'" "$G" || { echo "::error::versionName topilmadi"; exit 1; }
+
       - name: Java 17
         uses: actions/setup-java@v4
         with:
@@ -82,8 +98,8 @@ jobs:
       - name: Release'ga qo'yish
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: MTM hisobot 1.0.${{ github.run_number }}
+          tag_name: v${{ env.APP_VERSION }}
+          name: MTM hisobot ${{ env.APP_VERSION }}
           body: |
             Telefonga o'rnatish: MTM-hisobot.apk ni yuklab oling va oching.
             Yangi versiya eskisining ustiga o'rnatiladi — ma'lumotlar saqlanib qoladi.
