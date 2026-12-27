@@ -52,7 +52,7 @@ for d in work:
 api('PUT', f'/api/reports/{rid}/entries', {'items': en})
 api('PUT', f'/api/reports/{rid}/children', {'items': ch})
 sh('am', 'force-stop', PKG)
-start(wait=15)
-for i, (t, n) in enumerate([('Kunlik', 'kunlik'), ('Jadval', 'jadval'), ('Mahsulotlar', 'mahsulotlar'), ('Hisobot', 'hisobot'), ('Sozlamalar', 'sozlamalar')], 1):
-    tap(t, wait=3, must=True)
-    shot(f'0{i}-{n}')
+start(wait=20)
+for i, n in enumerate(('kunlik', 'jadval', 'mahsulotlar', 'hisobot', 'sozlamalar')):
+    at(.14 + .18 * i, .93, 5)
+    shot(f'0{i + 1}-{n}')
