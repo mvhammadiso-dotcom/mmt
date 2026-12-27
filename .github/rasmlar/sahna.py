@@ -53,6 +53,7 @@ api('PUT', f'/api/reports/{rid}/entries', {'items': en})
 api('PUT', f'/api/reports/{rid}/children', {'items': ch})
 sh('am', 'force-stop', PKG)
 start(wait=20)
+settle(90)
 for i, n in enumerate(('kunlik', 'jadval', 'mahsulotlar', 'hisobot', 'sozlamalar')):
     at(.14 + .18 * i, .93, 5)
     shot(f'0{i + 1}-{n}')
