@@ -8,7 +8,7 @@ adb('forward', 'tcp:18765', 'tcp:18765', check=True)
 
 def api(method, path, body=None):
     r = urllib.request.Request('http://127.0.0.1:18765' + path, method=method, data=None if body is None else json.dumps(body).encode(),
-                               headers={'Content-Type': 'application/json'})
+                               headers={'Content-Type': 'application/json', 'X-Requested-With': 'mtm'})
     for i in range(20):
         try:
             return json.load(urllib.request.urlopen(r, timeout=20))
